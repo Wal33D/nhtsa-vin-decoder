@@ -29,10 +29,16 @@ __email__ = "aquataze@yahoo.com"
 __license__ = "MIT"
 
 from .nhtsa_vin_decoder import NHTSAVinDecoder, VehicleData
+from .recall_lookup import NHTSARecallLookup, RecallRecord
+from .vehicle_service import NHTSAVehicleSafetyService, VehicleSafetyReport
 from .wmi_database import WMIDatabase
 
 __all__ = [
     "NHTSAVinDecoder",
     "VehicleData",
+    "NHTSARecallLookup",
+    "RecallRecord",
+    "NHTSAVehicleSafetyService",
+    "VehicleSafetyReport",
     "WMIDatabase",
 ]

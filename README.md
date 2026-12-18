@@ -79,6 +79,17 @@ print(f"{year} {manufacturer}")
 # Output: 2003 Honda
 ```
 
+### Python - VIN + Recall Bundle
+```python
+from python.vehicle_service import NHTSAVehicleSafetyService
+
+service = NHTSAVehicleSafetyService()
+report = service.get_vehicle_safety_report("1HGCM82633A004352")
+
+print(report.vehicle.get_display_name())
+print(f"Critical recalls: {report.has_critical_recalls()}")
+```
+
 ### TypeScript/JavaScript - Auto-Fallback (API → Offline)
 ```typescript
 import { VINDecoder } from '@wal33d/nhtsa-vin-decoder';
@@ -97,6 +108,17 @@ console.log(`${offlineData.modelYear} ${offlineData.manufacturer}`);
 // Output: 2003 Honda (from WMI database)
 ```
 
+### TypeScript/JavaScript - Combined Vehicle Safety Service
+```typescript
+import { VehicleSafetyService } from '@wal33d/nhtsa-vin-decoder';
+
+const service = new VehicleSafetyService();
+const report = await service.getVehicleSafetyReport('1HGCM82633A004352');
+
+console.log(report.vehicle.make, report.vehicle.model);
+console.log(`Recalls found: ${report.recalls.length}`);
+```
+
 ## 🎯 Overview
 
 Advanced VIN decoder featuring both enhanced offline decoding capabilities and official NHTSA vPIC API integration. Provides complete vehicle specifications through manufacturer-specific decoders and a comprehensive WMI database with **2,015+ manufacturer codes**.
@@ -109,6 +131,7 @@ Advanced VIN decoder featuring both enhanced offline decoding capabilities and o
 - **VIN Validation** - Check digit verification per ISO 3779
 - **Year Decoding** - Accurate model year extraction (1980-2039)
 - **Official NHTSA API** - Falls back to government database when online
+- **NHTSA Recall Lookup** - Query government recall campaigns by VIN or make/model/year
 - **Automatic Fallback** - Seamlessly switches between offline/online
 - **FREE** - No API key required
 - **Caching** - Built-in LRU cache to reduce API calls
@@ -127,14 +150,33 @@ nhtsa-vin-decoder/
 │   └── nhtsa/                      # NHTSA API integration
 │       ├── VINDecoderService.java
 │       ├── VehicleData.java
-│       └── NHTSAApiService.java
+│       ├── NHTSAApiService.java
+│       ├── VehicleSafetyService.java # Combined VIN + recall workflows
+│       └── VehicleSafetyReport.java  # Aggregated vehicle + recall data
+│   └── recall/                      # NHTSA recall lookup client
+│       ├── RecallLookupService.java
+│       ├── RecallRecord.java
+│       └── NHTSARecallApiService.java
 ├── android/                        # Android wrapper library
 │   └── nhtsa-vin-decoder-android/
 │       └── src/main/java/io/github/vindecoder/android/
 │           └── VINDecoderAndroid.java  # Android-friendly async API
 ├── python/                         # Python implementation
 │   ├── nhtsa_vin_decoder.py       # Main decoder with API
+│   ├── recall_lookup.py           # NHTSA recall lookup client
+│   ├── vehicle_service.py         # Unified VIN + recall orchestration
 │   └── wmi_database.py            # Offline WMI database
+├── typescript/                    # TypeScript/JavaScript implementation
+│   ├── src/
+│   │   ├── index.ts              # Unified exports (VIN + recalls)
+│   │   ├── recall-lookup.ts      # Recall lookup service
+│   │   ├── vehicle-safety-service.ts # Combined service orchestrating VIN + recalls
+│   │   ├── vin-decoder.ts        # VIN decoder API (was index.ts)
+│   │   ├── offline-decoder.ts    # Offline decoding logic
+│   │   ├── online-decoder.ts     # NHTSA API integration
+│   │   ├── validator.ts          # VIN validation helpers
+│   │   ├── types.ts              # Shared TypeScript types
+│   │   └── wmi-database.json     # 2015+ manufacturer codes
 ├── data/                          # Reference data (not used at runtime)
 │   ├── *.csv                      # Source WMI data from WALL-E/vin-decoder
 │   ├── process_wmi.py             # Script to regenerate database
@@ -181,7 +223,17 @@ nhtsa-vin-decoder/
 All of the above PLUS safety ratings, NCAP data, and more.
 
 ### Looking for Recall Data?
-For vehicle recall information, check out our sister project: [NHTSA Recall Lookup](https://github.com/Wal33D/nhtsa-recall-lookup)
+Use the built-in recall lookup service:
+
+```python
+from python.vehicle_service import NHTSAVehicleSafetyService
+
+service = NHTSAVehicleSafetyService()
+report = service.get_vehicle_safety_report("1HGCM82633A004352")
+
+print(report.vehicle.get_display_name())
+print(f"Found {len(report.recalls)} recalls")
+```
 
 ## 💻 Quick Start
 
@@ -223,6 +275,33 @@ decoder.decodeVIN("4JGDA5HB7JB158144", new VINDecoderCallback() {
 });
 ```
 
+### Java - VIN + Recall Safety Report
+```java
+import io.github.vindecoder.nhtsa.VehicleSafetyReport;
+import io.github.vindecoder.nhtsa.VehicleSafetyService;
+
+VehicleSafetyService safetyService = new VehicleSafetyService();
+safetyService.getVehicleSafetyReport("4JGDA5HB7JB158144", new VehicleSafetyService.VehicleSafetyCallback() {
+    @Override
+    public void onSuccess(VehicleSafetyReport report) {
+        System.out.println("Vehicle: " + report.getVehicle().getDisplayName());
+        System.out.println("Recalls found: " + report.getRecalls().size());
+        if (report.hasCriticalRecalls()) {
+            System.out.println("⚠️ Critical safety recall present");
+        }
+    }
+
+    @Override
+    public void onError(String error) {
+        System.err.println("Safety lookup failed: " + error);
+    }
+});
+
+// Blocking helper (run on background thread)
+VehicleSafetyReport report = safetyService.getVehicleSafetyReportBlocking("4JGDA5HB7JB158144", null);
+System.out.println("Recalls: " + report.getRecalls().size());
+```
+
 ### Android - Complete Example
 ```java
 import io.github.vindecoder.android.VINDecoderAndroid;
@@ -261,6 +340,28 @@ public class MainActivity extends AppCompatActivity {
         }).start();
     }
 }
+```
+
+### Android - Unified Safety Lookup
+```java
+import io.github.vindecoder.android.VehicleSafetyAndroid;
+import io.github.vindecoder.nhtsa.VehicleSafetyReport;
+
+VehicleSafetyAndroid safety = new VehicleSafetyAndroid(context);
+safety.getVehicleSafetyReport("1HGCM82633A004352", new VehicleSafetyAndroid.VehicleSafetyCallback() {
+    @Override
+    public void onSuccess(VehicleSafetyReport report) {
+        Log.d("Safety", "Recalls found: " + report.getRecalls().size());
+        if (report.hasCriticalRecalls()) {
+            Log.w("Safety", "Critical recall detected");
+        }
+    }
+
+    @Override
+    public void onError(String error) {
+        Log.e("Safety", "Lookup failed: " + error);
+    }
+});
 ```
 
 ## 🧪 Testing

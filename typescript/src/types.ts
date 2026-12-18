@@ -158,3 +158,53 @@ export interface ManufacturerDecoder {
   canDecode(wmi: string): boolean;
   decode(vin: string, baseData: VehicleData): VehicleData;
 }
+
+/**
+ * Recall lookup options for NHTSA recall service
+ */
+export interface RecallLookupOptions {
+  cacheDuration?: number;
+  apiBaseUrl?: string;
+  timeout?: number;
+}
+
+/**
+ * Recall record returned from NHTSA API
+ */
+export interface RecallRecord {
+  nhtsaCampaignNumber?: string;
+  nhtsaActionNumber?: string;
+  mfrRecallNumber?: string;
+  manufacturer?: string;
+  make?: string;
+  model?: string;
+  modelYear?: string;
+  component?: string;
+  summary?: string;
+  consequence?: string;
+  remedy?: string;
+  notes?: string;
+  reportReceivedDate?: string;
+  parkIt?: boolean;
+  parkOutside?: boolean;
+  overTheAirUpdate?: boolean;
+  [key: string]: string | number | boolean | undefined;
+}
+
+/**
+ * Recall API response structure
+ */
+export interface NHTSARecallResponse {
+  Count: number;
+  Message: string;
+  Results: Array<Record<string, string | null>>;
+}
+
+/**
+ * Recall search criteria definition
+ */
+export interface RecallSearchCriteria {
+  make: string;
+  model: string;
+  modelYear?: string;
+}

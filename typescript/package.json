@@ -1,7 +1,7 @@
 {
   "name": "@wal33d/nhtsa-vin-decoder",
   "version": "2.1.0",
-  "description": "Advanced VIN decoder with offline decoding and NHTSA vPIC API integration. Supports 2,015+ manufacturer codes with both JavaScript and TypeScript.",
+  "description": "Unified NHTSA VIN decoder and recall lookup with offline decoding support for TypeScript/JavaScript.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -22,6 +22,7 @@
     "automobile",
     "car",
     "decoder",
+    "recall",
     "wmi",
     "typescript",
     "javascript"

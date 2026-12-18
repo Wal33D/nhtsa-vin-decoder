@@ -11,6 +11,7 @@ Advanced VIN decoder for Node.js and browsers with **offline decoding** (2,015+ 
 - **🌐 Online Mode**: Full vehicle specs from NHTSA vPIC API
 - **✅ VIN Validation**: ISO 3779 standard validation with check digit verification
 - **📊 2,015+ Manufacturers**: Extensive WMI (World Manufacturer Identifier) database
+- **📣 Recall Lookup**: Fetch safety recalls by VIN or make/model/year with caching
 - **🚀 High Performance**: Built-in caching for API calls
 - **📘 TypeScript**: Full type definitions included
 - **🧪 Well Tested**: Comprehensive test suite with Jest
@@ -69,6 +70,22 @@ console.log(result);
 //   wmi: '1HG',
 //   ...
 // }
+```
+
+### Combine VIN Data + Recalls in One Call
+
+```typescript
+import { VehicleSafetyService } from '@wal33d/nhtsa-vin-decoder';
+
+const service = new VehicleSafetyService();
+const report = await service.getVehicleSafetyReport('1HGCM82633A004352');
+
+console.log(report.vehicle.make, report.vehicle.model);
+console.log(`Total recalls: ${report.recalls.length}`);
+
+if (report.errors.length) {
+  console.warn('Warnings during lookup:', report.errors.join(', '));
+}
 ```
 
 ## 📖 API Reference

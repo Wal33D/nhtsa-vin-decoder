@@ -1,4 +1,5 @@
 package io.github.vindecoder.nhtsa;
+import java.io.IOException;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -211,6 +212,68 @@ public class VINDecoderService {
                 callback.onError("Network error: " + t.getMessage());
             }
         });
+    }
+
+    /**
+     * Decode VIN synchronously (blocking).
+     *
+     * @param vin VIN to decode
+     * @return Vehicle data (may be null if decoding fails)
+     */
+    public VehicleData decodeVINBlocking(String vin) throws IOException {
+        if (vin == null || vin.trim().isEmpty()) {
+            throw new IllegalArgumentException("VIN cannot be empty");
+        }
+
+        final String normalizedVin = vin.trim().toUpperCase();
+        if (cache.containsKey(normalizedVin)) {
+            return cache.get(normalizedVin);
+        }
+
+        Response<VINResponse> response = apiService.decodeVIN(normalizedVin, "json").execute();
+        if (response.isSuccessful() && response.body() != null && response.body().hasValidData()) {
+            VehicleData vehicleData = response.body().getVehicleData();
+            if (vehicleData != null && vehicleData.isValid()) {
+                cache.put(normalizedVin, vehicleData);
+            }
+            return vehicleData;
+        }
+
+        throw new IOException("Failed to decode VIN. HTTP " + response.code());
+    }
+
+    /**
+     * Decode VIN synchronously with explicit model year.
+     */
+    public VehicleData decodeVINWithYearBlocking(String vin, String modelYear) throws IOException {
+        if (vin == null || vin.trim().isEmpty()) {
+            throw new IllegalArgumentException("VIN cannot be empty");
+        }
+        if (modelYear == null || modelYear.trim().isEmpty()) {
+            return decodeVINBlocking(vin);
+        }
+
+        final String normalizedVin = vin.trim().toUpperCase();
+        final String cacheKey = normalizedVin + "_" + modelYear.trim();
+
+        if (cache.containsKey(cacheKey)) {
+            return cache.get(cacheKey);
+        }
+
+        Response<VINResponse> response = apiService
+                .decodeVINWithYear(normalizedVin, modelYear.trim(), "json")
+                .execute();
+
+        if (response.isSuccessful() && response.body() != null && response.body().hasValidData()) {
+            VehicleData vehicleData = response.body().getVehicleData();
+            if (vehicleData != null && vehicleData.isValid()) {
+                cache.put(cacheKey, vehicleData);
+                cache.put(normalizedVin, vehicleData);
+            }
+            return vehicleData;
+        }
+
+        throw new IOException("Failed to decode VIN. HTTP " + response.code());
     }
 
     /**
