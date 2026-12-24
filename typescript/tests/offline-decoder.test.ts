@@ -86,7 +86,7 @@ describe('OfflineVINDecoder', () => {
   describe('getDatabaseSize', () => {
     it('should return correct database size', () => {
       const size = decoder.getDatabaseSize();
-      expect(size).toBe(2015);
+      expect(size).toBe(4615);
     });
   });
 
@@ -137,10 +137,10 @@ describe('OfflineVINDecoder', () => {
 
     it('should get all WMI codes for Acura', () => {
       const codes = decoder.getWMICodesForManufacturer('Acura');
-      expect(codes.length).toBe(3); // Acura has 3 codes
       expect(codes).toContain('JH4');
       expect(codes).toContain('2HN');
       expect(codes).toContain('5J8');
+      expect(codes.length).toBeGreaterThanOrEqual(3);
     });
 
     it('should be case insensitive', () => {

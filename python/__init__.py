@@ -2,7 +2,7 @@
 NHTSA VIN Decoder
 ================
 
-World-class VIN decoder with comprehensive offline database (2,015+ WMI codes)
+World-class VIN decoder with comprehensive offline database (4,615 WMI codes)
 and NHTSA vPIC API integration.
 
 Usage:

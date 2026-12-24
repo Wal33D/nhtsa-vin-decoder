@@ -12,7 +12,7 @@ A WMI code consists of:
 
 ## Coverage
 
-The database includes 2,015+ WMI codes covering:
+The database includes **4,615 three-character WMI codes**, generated from NHTSA vPIC 2026-12 (`https://vpic.nhtsa.dot.gov/downloads/`) plus preserved previous entries. Six-character vPIC WMIs are mostly trailers/motorcycles and are not included in this car-focused database. WMI codes identify the manufacturer only, not individual vehicle models. It covers:
 
 ### Regional Coverage
 - **North America**: United States, Canada, Mexico
@@ -175,7 +175,7 @@ WMI_MAP = {
     '1F1': 'Ford',
     '1FA': 'Ford',
     '1FB': 'Ford',
-    # ... 2,015+ entries
+    # ... 4,615 entries
 }
 
 REGION_MAP = {

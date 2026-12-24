@@ -1,7 +1,7 @@
 /**
  * NHTSA VIN Decoder - TypeScript/JavaScript Implementation
  *
- * Advanced VIN decoder with offline decoding (2,015+ manufacturer codes)
+ * Advanced VIN decoder with offline decoding (4,615 manufacturer codes)
  * and online NHTSA vPIC API integration
  *
  * @author Wal33D <aquataze@yahoo.com>

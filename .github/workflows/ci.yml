@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 --version
           PYTHONPATH=$GITHUB_WORKSPACE python3 tests/test_year.py
+          PYTHONPATH=$GITHUB_WORKSPACE python3 tests/test_wmi.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
