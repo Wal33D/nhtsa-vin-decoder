@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-14+-green.svg)](https://nodejs.org/)
 
-World-class VIN decoder with comprehensive offline database (2,015+ WMI codes) and NHTSA vPIC API integration
+World-class VIN decoder with comprehensive offline database (4,615 WMI codes) and NHTSA vPIC API integration
 
 ## Sister Projects
 
@@ -99,12 +99,14 @@ console.log(`${offlineData.modelYear} ${offlineData.manufacturer}`);
 
 ## 🎯 Overview
 
-Advanced VIN decoder featuring both enhanced offline decoding capabilities and official NHTSA vPIC API integration. Provides complete vehicle specifications through manufacturer-specific decoders and a comprehensive WMI database with **2,015+ manufacturer codes**.
+Advanced VIN decoder featuring both enhanced offline decoding capabilities and official NHTSA vPIC API integration. Provides complete vehicle specifications through manufacturer-specific decoders and a comprehensive WMI database with **4,615 manufacturer codes** from NHTSA vPIC 2026-12 (`https://vpic.nhtsa.dot.gov/downloads/`): **4,615 three-character WMIs** (3-character VIN prefixes; 6-character vPIC WMIs are mainly trailers/motorcycles and are not included).
+
+> **WMI vs. model:** the offline WMI database identifies the manufacturer from the first 3 VIN characters (the WMI). It does not contain every vehicle model; offline model/trim/engine decoding is limited to the manufacturer-specific decoders, while full model data comes from the NHTSA vPIC API.
 
 ## ✨ Features
 
 - **Enhanced Offline Decoder** - Full VIN decoding without internet
-- **2,015+ Manufacturer Codes** - Comprehensive WMI database (6x industry standard)
+- **4,615 Manufacturer Codes** - Comprehensive offline 3-character WMI database from NHTSA vPIC 2026-12 (`https://vpic.nhtsa.dot.gov/downloads/`)
 - **Manufacturer-Specific Decoders** - Detailed model/trim/engine extraction
 - **VIN Validation** - Check digit verification per ISO 3779
 - **Year Decoding** - Accurate model year extraction (1980-2039)
@@ -122,7 +124,7 @@ nhtsa-vin-decoder/
 │   ├── offline/                    # Offline decoder implementation
 │   │   ├── OfflineVINDecoder.java  # Main offline decoder
 │   │   ├── VINValidator.java       # VIN validation & structure
-│   │   ├── WMIDatabase.java        # 948+ manufacturer codes
+│   │   ├── WMIDatabase.java        # 4,615 manufacturer codes
 │   │   └── MercedesBenzDecoder.java # Example manufacturer decoder
 │   └── nhtsa/                      # NHTSA API integration
 │       ├── VINDecoderService.java
@@ -293,7 +295,7 @@ print(f"Vehicle: {vehicle.year} {vehicle.make} {vehicle.model}")
 
 ## 📊 Offline Decoder Coverage
 
-### Global Manufacturer Support (2,015+ WMI Codes)
+### Global Manufacturer Support (4,615 WMI Codes)
 
 **North America** (Complete)
 - United States: Ford, GM, Tesla, Rivian, Lucid
@@ -336,7 +338,7 @@ Easily extensible for:
 
 | Feature | Our Offline Decoder | NHTSA API (Online) | Basic WMI Only |
 |---------|-------------------|-------------------|----------------|
-| **Manufacturer** | ✓ 2,015+ codes | ✓ All | ~100-300 codes |
+| **Manufacturer** | ✓ 4,615 codes | ✓ All | ~100-300 codes |
 | **Make** | ✓ All from WMI | ✓ All | ✓ Limited |
 | **Model** | ✓ Ford, GM, Toyota, Mercedes* | ✓ All | ✗ |
 | **Year** | ✓ 1980-2039 | ✓ All | ✗ |
@@ -358,6 +360,11 @@ Easily extensible for:
 *Can be extended to other manufacturers by adding decoders (see [ADDING_DECODERS.md](docs/ADDING_DECODERS.md))
 
 ## 📈 Recent Improvements
+
+### WMI Database Refresh (NHTSA vPIC 2026-12)
+- **4,615 three-character WMI codes**: refreshed from NHTSA vPIC 2026-12 (3,176 three-character vPIC codes plus preserved previous entries; up from 2,015)
+- **6-character WMIs omitted**: vPIC's 9,898 six-character codes are mostly trailers/motorcycles, not cars; the car-focused offline database keeps standard 3-character VIN WMIs
+- **Reference data**: added `data/wmi-vpic-2026-12.csv` and documented the NHTSA source
 
 ### Version 2.0 (October 2025)
 - **6x More Coverage**: Increased from 311 to 2,015+ WMI codes
@@ -478,7 +485,7 @@ Online:   VIN → HTTP request → NHTSA server → Response parsing → Result 
 
 ### Resource Usage
 
-- **Memory**: ~100KB for WMI database (2,015+ codes)
+- **Memory**: ~150–450KB for WMI database (4,615 3-character codes, depending on implementation)
 - **Storage**: ~500KB total (includes manufacturer decoders)
 - **CPU**: Negligible (<1% for typical usage)
 - **Network**: Zero for offline mode, ~5KB per VIN for online

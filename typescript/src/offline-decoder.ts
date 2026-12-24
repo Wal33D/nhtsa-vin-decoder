@@ -4,7 +4,7 @@ import wmiDatabase from './wmi-database.json';
 
 /**
  * Offline VIN Decoder using WMI database
- * Supports 2,015+ manufacturer codes
+ * Supports 4,615 manufacturer codes (NHTSA vPIC 2026-12)
  */
 export class OfflineVINDecoder {
   private readonly wmiMap: Record<string, string>;

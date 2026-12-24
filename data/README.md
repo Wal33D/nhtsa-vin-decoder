@@ -1,5 +1,11 @@
 # Data Directory
 
+## Latest NHTSA vPIC import (2026-12)
+
+`wmi-vpic-2026-12.csv` contains the 4,615 three-character WMI entries generated from the NHTSA vPIC `2026_12` database (`wmi`, `wmi_make`, `make`) plus preserved entries from the previous WMI lists. Six-character vPIC WMIs (mostly trailers and motorcycles) are omitted for the car-focused offline WMI database. The runtime maps in `python/wmi_database.py`, `java/io/github/vindecoder/offline/WMIDatabase.java` and `typescript/src/wmi-database.json` are generated from this data. Source: https://vpic.nhtsa.dot.gov/downloads/
+
+The older CSV files below are the original sources and are kept for reference.
+
 This directory contains source data and processing scripts for the WMI (World Manufacturer Identifier) database. These files are **not used at runtime** but are kept for reference and regeneration purposes.
 
 ## Files
